@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etherfuse FX - Integration Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --accent: #c8ff00;
+            --dark: #0a0a0a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Path Selection */
+        .path-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .path-card {
+            flex: 1;
+            background: #111;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .path-card:hover {
+            border-color: #555;
+        }
+
+        .path-card.active {
+            border-color: var(--accent);
+            background: rgba(200, 255, 0, 0.05);
+        }
+
+        .path-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .path-card.active h3 {
+            color: var(--accent);
+        }
+
+        .path-card p {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .path-card .time {
+            display: inline-block;
+            background: rgba(200, 255, 0, 0.1);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #333;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--dark);
+            border: 3px solid #555;
+        }
+
+        .timeline-item.active::before {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+
+        .timeline-item.completed::before {
+            border-color: var(--success);
+            background: var(--success);
+        }
+
+        .day-label {
+            font-size: 0.85em;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-content {
+            background: #111;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .timeline-content h4 {
+            font-size: 1.1em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .timeline-content p {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            font-size: 0.9em;
+            color: #aaa;
+        }
+
+        .checklist li::before {
+            content: '○';
+            position: absolute;
+            left: 0;
+            color: #555;
+        }
+
+        .checklist li.done::before {
+            content: '✓';
+            color: var(--success);
+        }
+
+        /* Web App Path (Simple) */
+        .webapp-path {
+            display: none;
+        }
+
+        .webapp-path.active {
+            display: block;
+        }
+
+        .quick-start {
+            background: linear-gradient(135deg, rgba(200, 255, 0, 0.1) 0%, rgba(200, 255, 0, 0.05) 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .quick-start h3 {
+            color: var(--accent);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .quick-start p {
+            color: #ccc;
+            margin-bottom: 25px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .step {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: var(--dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin: 0 auto 15px;
+        }
+
+        .step h4 {
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        /* API Path */
+        .api-path {
+            display: none;
+        }
+
+        .api-path.active {
+            display: block;
+        }
+
+        /* Code Snippets */
+        .code-block {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .code-block pre {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85em;
+            color: #ccc;
+            margin: 0;
+        }
+
+        .code-block .comment {
+            color: #666;
+        }
+
+        .code-block .keyword {
+            color: var(--accent);
+        }
+
+        .code-block .string {
+            color: #f59e0b;
+        }
+
+        /* Support Section */
+        .support {
+            background: #111;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .support h3 {
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .support-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .support-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+        }
+
+        .support-item h4 {
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .support-item p {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--accent);
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            border-radius: 8px;
+            margin: 0 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(200, 255, 0, 0.3);
+        }
+
+        .cta-button.secondary {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .cta-button.secondary:hover {
+            background: rgba(200, 255, 0, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #222;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .path-selector {
+                flex-direction: column;
+            }
+
+            .steps-grid,
+            .support-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Etherfuse <span>Integration Guide</span></h1>
+            <p>Two paths to instant USDC→MXN conversion. Choose what fits your needs.</p>
+        </header>
+
+        <!-- Path Selection -->
+        <div class="path-selector">
+            <div class="path-card active" onclick="selectPath('webapp')">
+                <h3>Web App</h3>
+                <p>Self-service dashboard. Zero development required. Perfect for testing or low-volume needs.</p>
+                <span class="time">Live in 10 minutes</span>
+            </div>
+            <div class="path-card" onclick="selectPath('api')">
+                <h3>REST API</h3>
+                <p>Embed in your product. White-label capabilities. For production integrations.</p>
+                <span class="time">1 week typical</span>
+            </div>
+        </div>
+
+        <!-- Web App Path -->
+        <div class="webapp-path active" id="webapp-path">
+            <div class="quick-start">
+                <h3>Zero Development Required</h3>
+                <p>Sign up, verify, and start converting. No API keys, no code, no waiting.</p>
+
+                <div class="steps-grid">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Create Account</h4>
+                        <p>Sign up at app.etherfuse.com with your email and business details.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Verify Identity</h4>
+                        <p>Complete KYB verification. Usually approved within 24 hours.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Start Converting</h4>
+                        <p>Deposit USDC, convert to MXN, withdraw to your bank. That's it.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Path -->
+        <div class="api-path" id="api-path">
+            <div class="timeline">
+                <div class="timeline-item completed">
+                    <div class="day-label">Day 1</div>
+                    <div class="timeline-content">
+                        <h4>Setup & Access</h4>
+                        <p>Get your API credentials and explore the sandbox environment.</p>
+                        <ul class="checklist">
+                            <li class="done">Sign up at app.etherfuse.com</li>
+                            <li class="done">Complete KYB verification</li>
+                            <li class="done">Generate API keys in dashboard</li>
+                            <li class="done">Access sandbox environment</li>
+                            <li class="done">Review API documentation at docs.etherfuse.com</li>
+                        </ul>
+                        <div class="code-block">
+                            <pre><span class="comment"># Test your API connection</span>
+<span class="keyword">curl</span> -X GET <span class="string">"https://api.etherfuse.com/v1/rates"</span> \
+  -H <span class="string">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item active">
+                    <div class="day-label">Day 2-3</div>
+                    <div class="timeline-content">
+                        <h4>Core Integration</h4>
+                        <p>Implement the main conversion flow in your application.</p>
+                        <ul class="checklist">
+                            <li>Implement rate fetching endpoint</li>
+                            <li>Build quote creation flow</li>
+                            <li>Add conversion execution logic</li>
+                            <li>Set up webhook handlers for status updates</li>
+                            <li>Implement error handling</li>
+                        </ul>
+                        <div class="code-block">
+                            <pre><span class="comment"># Create a conversion quote</span>
+<span class="keyword">curl</span> -X POST <span class="string">"https://api.etherfuse.com/v1/quotes"</span> \
+  -H <span class="string">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{
+    "source_currency": "USDC",
+    "target_currency": "MXN",
+    "amount": "10000"
+  }'</span></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="day-label">Day 4-5</div>
+                    <div class="timeline-content">
+                        <h4>Testing & Validation</h4>
+                        <p>Thoroughly test your integration in the sandbox environment.</p>
+                        <ul class="checklist">
+                            <li>Test happy path conversions</li>
+                            <li>Verify webhook delivery</li>
+                            <li>Test error scenarios and edge cases</li>
+                            <li>Validate rate calculations</li>
+                            <li>Review with Etherfuse team</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="day-label">Day 6-7</div>
+                    <div class="timeline-content">
+                        <h4>Go Live</h4>
+                        <p>Switch to production and start processing real transactions.</p>
+                        <ul class="checklist">
+                            <li>Get production API credentials</li>
+                            <li>Update API endpoints to production</li>
+                            <li>Run first production transaction (small amount)</li>
+                            <li>Verify settlement</li>
+                            <li>Ramp up volume gradually</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="day-label">Ongoing</div>
+                    <div class="timeline-content">
+                        <h4>Optimization & Scale</h4>
+                        <p>Fine-tune your integration and increase volume.</p>
+                        <ul class="checklist">
+                            <li>Monitor transaction success rates</li>
+                            <li>Analyze volume patterns</li>
+                            <li>Discuss volume-based pricing optimization</li>
+                            <li>Add additional features (batch processing, etc.)</li>
+                            <li>Regular check-ins with Etherfuse team</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Section -->
+        <div class="support">
+            <h3>We're Here to Help</h3>
+            <div class="support-grid">
+                <div class="support-item">
+                    <h4>Dedicated Slack</h4>
+                    <p>Direct channel with our engineering team. Real-time support during integration.</p>
+                </div>
+                <div class="support-item">
+                    <h4>Pair Programming</h4>
+                    <p>We'll jump on a call and code alongside your team to speed things up.</p>
+                </div>
+                <div class="support-item">
+                    <h4>Documentation</h4>
+                    <p>Comprehensive API docs, code examples, and SDKs at docs.etherfuse.com.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta">
+            <a href="https://app.etherfuse.com" class="cta-button">Start Integration</a>
+            <a href="https://docs.etherfuse.com" class="cta-button secondary">View API Docs</a>
+        </div>
+
+        <footer>
+            <p>
+                <a href="https://app.etherfuse.com">app.etherfuse.com</a> ·
+                <a href="https://docs.etherfuse.com">docs.etherfuse.com</a>
+            </p>
+            <p style="margin-top: 10px;">
+                Questions? Reach out to your Etherfuse contact or email support@etherfuse.com
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        function selectPath(path) {
+            // Update cards
+            document.querySelectorAll('.path-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.webapp-path, .api-path').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(path + '-path').classList.add('active');
+        }
+    </script>
+</body>
+</html>

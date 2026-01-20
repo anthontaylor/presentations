@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etherfuse FX - Lead Qualification Scorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --accent: #c8ff00;
+            --dark: #0a0a0a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: #888;
+            font-size: 1em;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: #111;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            color: var(--accent);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #ccc;
+            font-size: 0.95em;
+        }
+
+        .form-group label .hint {
+            color: #666;
+            font-size: 0.85em;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .form-group label .required {
+            color: var(--danger);
+        }
+
+        /* Slider styles */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            background: #333;
+            cursor: pointer;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .slider-value {
+            min-width: 100px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        /* Select and button group styles */
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: #888;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .button-group button:hover {
+            border-color: #555;
+            color: #ccc;
+        }
+
+        .button-group button.active {
+            border-color: var(--accent);
+            background: rgba(200, 255, 0, 0.1);
+            color: var(--accent);
+        }
+
+        /* Rating scale */
+        .rating-scale {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rating-scale button {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: #666;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rating-scale button:hover {
+            border-color: #555;
+            color: #aaa;
+        }
+
+        .rating-scale button.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        /* Results Section */
+        .results-section {
+            position: sticky;
+            top: 20px;
+        }
+
+        .score-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .score-display {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 20px;
+        }
+
+        .score-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--score-color, #333) calc(var(--score, 0) * 3.6deg),
+                #222 0deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--score-color, #888);
+        }
+
+        .score-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .tier-hot {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+
+        .tier-warm {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 2px solid var(--warning);
+        }
+
+        .tier-cold {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+            border: 2px solid var(--info);
+        }
+
+        .tier-disqualified {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+
+        /* Action Card */
+        .action-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .action-card h3 {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .action-text {
+            font-size: 1em;
+            color: white;
+            line-height: 1.5;
+        }
+
+        /* Savings Card */
+        .savings-card {
+            background: linear-gradient(135deg, rgba(200, 255, 0, 0.15) 0%, rgba(200, 255, 0, 0.05) 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .savings-card h3 {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .savings-amount {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .savings-detail {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Flags Card */
+        .flags-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .flags-card h3 {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .flag-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+            font-size: 0.9em;
+        }
+
+        .flag-item:last-child {
+            border-bottom: none;
+        }
+
+        .flag-icon {
+            font-size: 1.2em;
+        }
+
+        .flag-icon.warning {
+            color: var(--warning);
+        }
+
+        .flag-icon.danger {
+            color: var(--danger);
+        }
+
+        .flag-icon.success {
+            color: var(--success);
+        }
+
+        .flag-text {
+            color: #aaa;
+        }
+
+        .no-flags {
+            color: #555;
+            font-style: italic;
+        }
+
+        /* Reset button */
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: transparent;
+            color: #888;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .results-section {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lead <span>Qualification Scorer</span></h1>
+            <p>Score prospects against Etherfuse FX Ideal Customer Profile</p>
+        </header>
+
+        <div class="layout">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2 class="section-title">Must Have Criteria</h2>
+
+                <div class="form-group">
+                    <label>
+                        Monthly MXN Volume <span class="required">*</span>
+                        <span class="hint">How much do they convert per month?</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="volume" min="0" max="100" value="10" oninput="updateScore()">
+                        <div class="slider-value" id="volumeDisplay">$10M</div>
+                    </div>
+                    <div class="slider-labels">
+                        <span>$0</span>
+                        <span>$1M</span>
+                        <span>$10M</span>
+                        <span>$50M</span>
+                        <span>$100M+</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        USDC Capability <span class="required">*</span>
+                        <span class="hint">Do they hold or transact in USDC?</span>
+                    </label>
+                    <div class="button-group" id="usdcGroup">
+                        <button onclick="selectOption('usdc', 'yes')" data-value="yes">Yes</button>
+                        <button onclick="selectOption('usdc', 'planning')" data-value="planning">Planning to</button>
+                        <button onclick="selectOption('usdc', 'no')" data-value="no" class="active">No</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Technical Capability <span class="required">*</span>
+                        <span class="hint">What's their integration readiness?</span>
+                    </label>
+                    <div class="button-group" id="techGroup">
+                        <button onclick="selectOption('tech', 'full')" data-value="full">Full Eng Team</button>
+                        <button onclick="selectOption('tech', 'api')" data-value="api">API Ready</button>
+                        <button onclick="selectOption('tech', 'webapp')" data-value="webapp" class="active">Web App Only</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Decision Timeline <span class="required">*</span>
+                        <span class="hint">When can they make a decision?</span>
+                    </label>
+                    <select id="timeline" onchange="updateScore()">
+                        <option value="3">Less than 3 months</option>
+                        <option value="6" selected>3-6 months</option>
+                        <option value="12">6-12 months</option>
+                        <option value="18">12+ months</option>
+                    </select>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 30px;">Nice to Have Criteria</h2>
+
+                <div class="form-group">
+                    <label>
+                        Current FX Pain Level
+                        <span class="hint">How frustrated are they with current setup?</span>
+                    </label>
+                    <div class="rating-scale" id="painGroup">
+                        <button onclick="selectRating('pain', 1)" data-value="1">1</button>
+                        <button onclick="selectRating('pain', 2)" data-value="2">2</button>
+                        <button onclick="selectRating('pain', 3)" data-value="3" class="active">3</button>
+                        <button onclick="selectRating('pain', 4)" data-value="4">4</button>
+                        <button onclick="selectRating('pain', 5)" data-value="5">5</button>
+                    </div>
+                    <div class="slider-labels">
+                        <span>Low pain</span>
+                        <span>High pain</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Current FX Spread
+                        <span class="hint">What are they paying now?</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="currentSpread" min="0.5" max="4" step="0.1" value="2" oninput="updateScore()">
+                        <div class="slider-value" id="spreadDisplay">2.0%</div>
+                    </div>
+                    <div class="slider-labels">
+                        <span>0.5%</span>
+                        <span>2%</span>
+                        <span>4%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Champion Identified
+                        <span class="hint">Do we have an internal advocate?</span>
+                    </label>
+                    <div class="button-group" id="championGroup">
+                        <button onclick="selectOption('champion', 'yes')" data-value="yes">Yes</button>
+                        <button onclick="selectOption('champion', 'no')" data-value="no" class="active">No</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Budget Pre-approved
+                        <span class="hint">Can they spend without procurement?</span>
+                    </label>
+                    <div class="button-group" id="budgetGroup">
+                        <button onclick="selectOption('budget', 'yes')" data-value="yes">Yes</button>
+                        <button onclick="selectOption('budget', 'unknown')" data-value="unknown" class="active">Unknown</button>
+                        <button onclick="selectOption('budget', 'no')" data-value="no">No</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="score-card">
+                    <div class="score-display">
+                        <div class="score-ring" id="scoreRing" style="--score: 45; --score-color: #f59e0b;">
+                            <div class="score-inner">
+                                <div class="score-number" id="scoreNumber">45</div>
+                                <div class="score-label">/ 100</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tier-badge tier-warm" id="tierBadge">WARM - NURTURE</div>
+                </div>
+
+                <div class="action-card">
+                    <h3>Recommended Action</h3>
+                    <div class="action-text" id="actionText">
+                        Add to nurture sequence. Check back in 30 days or when they have USDC capability.
+                    </div>
+                </div>
+
+                <div class="savings-card">
+                    <h3>Estimated Annual Savings</h3>
+                    <div class="savings-amount" id="savingsAmount">$2,340,000</div>
+                    <div class="savings-detail" id="savingsDetail">Based on $10M/mo at 2% → 5 bps</div>
+                </div>
+
+                <div class="flags-card">
+                    <h3>Flags & Notes</h3>
+                    <div id="flagsList">
+                        <div class="flag-item">
+                            <span class="flag-icon warning">⚠</span>
+                            <span class="flag-text">No USDC capability yet</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="reset-btn" onclick="resetForm()">Reset Form</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            volume: 10,
+            usdc: 'no',
+            tech: 'webapp',
+            timeline: 6,
+            pain: 3,
+            currentSpread: 2,
+            champion: 'no',
+            budget: 'unknown'
+        };
+
+        // Volume mapping (slider value to actual volume in millions)
+        function getVolumeFromSlider(value) {
+            if (value <= 1) return value * 0.1; // 0-0.1M
+            if (value <= 5) return 0.1 + (value - 1) * 0.225; // 0.1M-1M
+            if (value <= 20) return 1 + (value - 5) * 0.6; // 1M-10M
+            if (value <= 50) return 10 + (value - 20) * 1.33; // 10M-50M
+            return 50 + (value - 50) * 1; // 50M-100M+
+        }
+
+        function formatVolume(millions) {
+            if (millions < 0.1) return '<$100K';
+            if (millions < 1) return '$' + Math.round(millions * 1000) + 'K';
+            if (millions >= 100) return '$100M+';
+            return '$' + Math.round(millions) + 'M';
+        }
+
+        function selectOption(group, value) {
+            state[group] = value;
+            const container = document.getElementById(group + 'Group');
+            container.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.value === value);
+            });
+            updateScore();
+        }
+
+        function selectRating(group, value) {
+            state[group] = value;
+            const container = document.getElementById(group + 'Group');
+            container.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.value) === value);
+            });
+            updateScore();
+        }
+
+        function calculateScore() {
+            let score = 0;
+            let maxScore = 100;
+            const flags = [];
+            let disqualified = false;
+            let disqualifyReason = '';
+
+            const volumeM = getVolumeFromSlider(state.volume);
+
+            // Volume scoring (30 points max)
+            if (volumeM < 0.1) {
+                disqualified = true;
+                disqualifyReason = 'Volume below $100K minimum';
+                flags.push({ type: 'danger', text: 'Volume below $100K minimum' });
+            } else if (volumeM < 0.5) {
+                score += 5;
+                flags.push({ type: 'warning', text: 'Low volume - point to self-serve' });
+            } else if (volumeM < 5) {
+                score += 15;
+            } else if (volumeM < 50) {
+                score += 25;
+                flags.push({ type: 'success', text: 'Strong volume for enterprise' });
+            } else {
+                score += 30;
+                flags.push({ type: 'success', text: 'Enterprise volume - prioritize!' });
+            }
+
+            // USDC capability (20 points max)
+            if (state.usdc === 'yes') {
+                score += 20;
+                flags.push({ type: 'success', text: 'Has USDC capability' });
+            } else if (state.usdc === 'planning') {
+                score += 10;
+                flags.push({ type: 'warning', text: 'Planning USDC - timing matters' });
+            } else {
+                score += 0;
+                flags.push({ type: 'warning', text: 'No USDC capability yet' });
+            }
+
+            // Tech capability (15 points max)
+            if (state.tech === 'full') {
+                score += 15;
+            } else if (state.tech === 'api') {
+                score += 10;
+            } else {
+                score += 5;
+            }
+
+            // Timeline (20 points max)
+            const timeline = parseInt(document.getElementById('timeline').value);
+            state.timeline = timeline;
+            if (timeline >= 18) {
+                disqualified = true;
+                disqualifyReason = 'Decision timeline 12+ months';
+                flags.push({ type: 'danger', text: '12+ month timeline - nurture only' });
+            } else if (timeline <= 3) {
+                score += 20;
+                flags.push({ type: 'success', text: 'Fast decision timeline!' });
+            } else if (timeline <= 6) {
+                score += 15;
+            } else {
+                score += 5;
+            }
+
+            // Pain level (5 points max)
+            score += state.pain;
+
+            // Champion (5 points max)
+            if (state.champion === 'yes') {
+                score += 5;
+                flags.push({ type: 'success', text: 'Champion identified' });
+            }
+
+            // Budget (5 points max)
+            if (state.budget === 'yes') {
+                score += 5;
+                flags.push({ type: 'success', text: 'Budget pre-approved' });
+            } else if (state.budget === 'no') {
+                flags.push({ type: 'warning', text: 'No budget approval yet' });
+            }
+
+            // Calculate savings
+            const annualVolume = volumeM * 12 * 1000000;
+            const currentCost = annualVolume * (state.currentSpread / 100);
+            const etherfuseCost = annualVolume * 0.0005;
+            const savings = currentCost - etherfuseCost;
+
+            return {
+                score: Math.min(100, Math.round(score)),
+                disqualified,
+                disqualifyReason,
+                flags,
+                savings,
+                volumeM
+            };
+        }
+
+        function getTier(score, disqualified) {
+            if (disqualified) return { name: 'DISQUALIFIED', class: 'tier-disqualified', color: '#ef4444' };
+            if (score >= 70) return { name: 'HOT LEAD', class: 'tier-hot', color: '#22c55e' };
+            if (score >= 45) return { name: 'WARM - NURTURE', class: 'tier-warm', color: '#f59e0b' };
+            return { name: 'COLD - MARKETING', class: 'tier-cold', color: '#3b82f6' };
+        }
+
+        function getAction(score, disqualified, disqualifyReason) {
+            if (disqualified) {
+                return `Not a fit: ${disqualifyReason}. Add to marketing funnel for future engagement.`;
+            }
+            if (score >= 70) {
+                return 'Priority lead! Schedule demo this week. Bring CTO/CEO to the call. Fast-track to pilot.';
+            }
+            if (score >= 55) {
+                return 'Strong prospect. Schedule discovery call. Identify champion and map stakeholders.';
+            }
+            if (score >= 45) {
+                return 'Add to nurture sequence. Share relevant content monthly. Re-qualify in 60 days.';
+            }
+            return 'Add to marketing funnel. Automated nurture only. Re-qualify when situation changes.';
+        }
+
+        function updateScore() {
+            // Update volume display
+            const volumeSlider = document.getElementById('volume');
+            state.volume = parseInt(volumeSlider.value);
+            const volumeM = getVolumeFromSlider(state.volume);
+            document.getElementById('volumeDisplay').textContent = formatVolume(volumeM);
+
+            // Update spread display
+            state.currentSpread = parseFloat(document.getElementById('currentSpread').value);
+            document.getElementById('spreadDisplay').textContent = state.currentSpread.toFixed(1) + '%';
+
+            // Calculate score
+            const result = calculateScore();
+            const tier = getTier(result.score, result.disqualified);
+
+            // Update score display
+            const scoreRing = document.getElementById('scoreRing');
+            scoreRing.style.setProperty('--score', result.score);
+            scoreRing.style.setProperty('--score-color', tier.color);
+
+            document.getElementById('scoreNumber').textContent = result.score;
+            document.getElementById('scoreNumber').style.color = tier.color;
+
+            // Update tier badge
+            const tierBadge = document.getElementById('tierBadge');
+            tierBadge.textContent = tier.name;
+            tierBadge.className = 'tier-badge ' + tier.class;
+
+            // Update action
+            document.getElementById('actionText').textContent = getAction(result.score, result.disqualified, result.disqualifyReason);
+
+            // Update savings
+            document.getElementById('savingsAmount').textContent = '$' + Math.round(result.savings).toLocaleString();
+            document.getElementById('savingsDetail').textContent =
+                `Based on ${formatVolume(result.volumeM)}/mo at ${state.currentSpread}% → 5 bps`;
+
+            // Update flags
+            const flagsList = document.getElementById('flagsList');
+            if (result.flags.length === 0) {
+                flagsList.innerHTML = '<div class="no-flags">No flags or concerns</div>';
+            } else {
+                flagsList.innerHTML = result.flags.map(flag => `
+                    <div class="flag-item">
+                        <span class="flag-icon ${flag.type}">${flag.type === 'success' ? '✓' : flag.type === 'danger' ? '✕' : '⚠'}</span>
+                        <span class="flag-text">${flag.text}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('volume').value = 10;
+            document.getElementById('currentSpread').value = 2;
+            document.getElementById('timeline').value = 6;
+
+            state.usdc = 'no';
+            state.tech = 'webapp';
+            state.pain = 3;
+            state.champion = 'no';
+            state.budget = 'unknown';
+
+            // Reset button groups
+            selectOption('usdc', 'no');
+            selectOption('tech', 'webapp');
+            selectRating('pain', 3);
+            selectOption('champion', 'no');
+            selectOption('budget', 'unknown');
+
+            updateScore();
+        }
+
+        // Initialize
+        updateScore();
+    </script>
+</body>
+</html>

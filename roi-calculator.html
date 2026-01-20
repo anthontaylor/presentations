@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etherfuse FX - ROI Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --accent: #c8ff00;
+            --dark: #0a0a0a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        /* Mode Tabs */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-tab {
+            padding: 12px 30px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: transparent;
+            color: #888;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:hover {
+            border-color: #555;
+            color: #ccc;
+        }
+
+        .mode-tab.active {
+            border-color: var(--accent);
+            background: rgba(200, 255, 0, 0.1);
+            color: var(--accent);
+        }
+
+        /* Calculator Card */
+        .calculator {
+            background: #111;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .input-group label span {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper .prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .input-wrapper .suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        input[type="number"],
+        input[type="range"] {
+            width: 100%;
+            padding: 15px 15px 15px 35px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 1.2em;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 8px;
+            border: none;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            background: #333;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .current-value {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 80px;
+        }
+
+        /* Revenue Mode Extras */
+        .revenue-extras {
+            display: none;
+        }
+
+        .revenue-extras.visible {
+            display: block;
+        }
+
+        /* Results */
+        .results {
+            background: linear-gradient(135deg, rgba(200, 255, 0, 0.1) 0%, rgba(200, 255, 0, 0.05) 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .results h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-size: 1.3em;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .result-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .result-card.highlight {
+            background: rgba(200, 255, 0, 0.15);
+            border: 1px solid var(--accent);
+        }
+
+        .result-card .label {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .result-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+        }
+
+        .result-card .value.accent {
+            color: var(--accent);
+        }
+
+        .result-card .value.success {
+            color: var(--success);
+        }
+
+        .result-card .sub {
+            font-size: 0.75em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Breakdown Table */
+        .breakdown {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #333;
+        }
+
+        .breakdown h3 {
+            color: #aaa;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+            font-size: 0.9em;
+        }
+
+        .breakdown-row:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-row .label {
+            color: #888;
+        }
+
+        .breakdown-row .value {
+            font-weight: 600;
+        }
+
+        .breakdown-row .value.danger {
+            color: var(--danger);
+        }
+
+        .breakdown-row .value.success {
+            color: var(--success);
+        }
+
+        .breakdown-row.total {
+            border-top: 2px solid var(--accent);
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        .breakdown-row.total .label,
+        .breakdown-row.total .value {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--accent);
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(200, 255, 0, 0.3);
+        }
+
+        .cta p {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #222;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Etherfuse <span>ROI Calculator</span></h1>
+            <p>See how much you can save — or earn — with instant USDC→MXN conversion</p>
+        </header>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="savings" onclick="setMode('savings')">
+                Cost Savings Mode
+            </button>
+            <button class="mode-tab" data-mode="revenue" onclick="setMode('revenue')">
+                Revenue Generation Mode
+            </button>
+        </div>
+
+        <!-- Calculator -->
+        <div class="calculator">
+            <div class="input-group">
+                <label>Monthly Volume (USD) <span>How much do you convert per month?</span></label>
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <span class="prefix">$</span>
+                        <input type="number" id="volume" value="10000000" min="100000" step="100000" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Current FX Spread <span>What you're paying now (typically 1-4%)</span></label>
+                <div class="input-row">
+                    <input type="range" id="currentSpread" value="2" min="0.5" max="4" step="0.1" oninput="calculate()">
+                    <div class="current-value"><span id="currentSpreadDisplay">2.0</span>%</div>
+                </div>
+                <div class="slider-labels">
+                    <span>0.5%</span>
+                    <span>2%</span>
+                    <span>4%</span>
+                </div>
+            </div>
+
+            <div class="input-group revenue-extras" id="revenueExtras">
+                <label>Your Markup to Users <span>What you'll charge (Etherfuse = 5 bps = 0.05%)</span></label>
+                <div class="input-row">
+                    <input type="range" id="yourMarkup" value="1.5" min="0.1" max="3" step="0.1" oninput="calculate()">
+                    <div class="current-value"><span id="yourMarkupDisplay">1.5</span>%</div>
+                </div>
+                <div class="slider-labels">
+                    <span>0.1%</span>
+                    <span>1.5%</span>
+                    <span>3%</span>
+                </div>
+            </div>
+
+            <div class="input-group revenue-extras" id="yieldExtras">
+                <label>Average Hold Time <span>Days MXN revenue sits before withdrawal</span></label>
+                <div class="input-row">
+                    <input type="range" id="holdDays" value="30" min="0" max="90" step="1" oninput="calculate()">
+                    <div class="current-value"><span id="holdDaysDisplay">30</span> days</div>
+                </div>
+                <div class="slider-labels">
+                    <span>0</span>
+                    <span>30</span>
+                    <span>90</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results">
+            <h2 id="resultsTitle">Your Annual Savings</h2>
+
+            <div class="result-grid">
+                <div class="result-card">
+                    <div class="label">Current Annual Cost</div>
+                    <div class="value" id="currentCost">$2,400,000</div>
+                    <div class="sub">at <span id="currentSpreadSub">2%</span> spread</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">With Etherfuse</div>
+                    <div class="value accent" id="etherfuseCost">$60,000</div>
+                    <div class="sub">at 5 bps (0.05%)</div>
+                </div>
+                <div class="result-card highlight">
+                    <div class="label" id="savingsLabel">Annual Savings</div>
+                    <div class="value success" id="savings">$2,340,000</div>
+                    <div class="sub" id="savingsPercent">97.5% reduction</div>
+                </div>
+            </div>
+
+            <!-- Revenue Mode Extra Results -->
+            <div class="result-grid revenue-extras" id="revenueResults">
+                <div class="result-card">
+                    <div class="label">Your FX Revenue</div>
+                    <div class="value accent" id="fxRevenue">$1,740,000</div>
+                    <div class="sub">spread you keep</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">Yield on Revenue</div>
+                    <div class="value accent" id="yieldRevenue">$14,500</div>
+                    <div class="sub">CETES ~6% APY</div>
+                </div>
+                <div class="result-card highlight">
+                    <div class="label">Total Annual Revenue</div>
+                    <div class="value success" id="totalRevenue">$1,754,500</div>
+                    <div class="sub">FX + Yield combined</div>
+                </div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="breakdown">
+                <h3>Breakdown</h3>
+                <div id="breakdownContent">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta">
+            <a href="https://app.etherfuse.com" class="cta-button">Start Saving Today</a>
+            <p>Early adopters lock in 5 bps pricing. No commitment required.</p>
+        </div>
+
+        <footer>
+            <p>
+                <a href="https://app.etherfuse.com">app.etherfuse.com</a> ·
+                <a href="https://docs.etherfuse.com">docs.etherfuse.com</a>
+            </p>
+            <p style="margin-top: 10px;">
+                Calculations are estimates. Actual results may vary based on volume and settlement timing.
+                CETES yield based on current rates (~6% APY).
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const ETHERFUSE_BPS = 0.0005; // 5 basis points = 0.05%
+        const CETES_APY = 0.06; // ~6% annual yield (current CETES rate)
+
+        let currentMode = 'savings';
+
+        function setMode(mode) {
+            currentMode = mode;
+
+            // Update tabs
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+            });
+
+            // Show/hide revenue extras
+            document.querySelectorAll('.revenue-extras').forEach(el => {
+                el.classList.toggle('visible', mode === 'revenue');
+            });
+
+            // Update results title
+            document.getElementById('resultsTitle').textContent =
+                mode === 'savings' ? 'Your Annual Savings' : 'Your Revenue Potential';
+
+            // Update savings label
+            document.getElementById('savingsLabel').textContent =
+                mode === 'savings' ? 'Annual Savings' : 'Net Cost Savings';
+
+            calculate();
+        }
+
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toLocaleString('en-US');
+        }
+
+        function formatPercent(value) {
+            return value.toFixed(1) + '%';
+        }
+
+        function calculate() {
+            const volume = parseFloat(document.getElementById('volume').value) || 0;
+            const currentSpread = parseFloat(document.getElementById('currentSpread').value) / 100;
+            const yourMarkup = parseFloat(document.getElementById('yourMarkup').value) / 100;
+            const holdDays = parseFloat(document.getElementById('holdDays').value);
+
+            // Update displays
+            document.getElementById('currentSpreadDisplay').textContent = (currentSpread * 100).toFixed(1);
+            document.getElementById('yourMarkupDisplay').textContent = (yourMarkup * 100).toFixed(1);
+            document.getElementById('holdDaysDisplay').textContent = holdDays;
+            document.getElementById('currentSpreadSub').textContent = formatPercent(currentSpread * 100);
+
+            // Annual calculations
+            const annualVolume = volume * 12;
+
+            // Current cost
+            const currentAnnualCost = annualVolume * currentSpread;
+
+            // Etherfuse cost
+            const etherfuseAnnualCost = annualVolume * ETHERFUSE_BPS;
+
+            // Savings
+            const annualSavings = currentAnnualCost - etherfuseAnnualCost;
+            const savingsPercent = (annualSavings / currentAnnualCost) * 100;
+
+            // Update basic results
+            document.getElementById('currentCost').textContent = formatCurrency(currentAnnualCost);
+            document.getElementById('etherfuseCost').textContent = formatCurrency(etherfuseAnnualCost);
+            document.getElementById('savings').textContent = formatCurrency(annualSavings);
+            document.getElementById('savingsPercent').textContent = formatPercent(savingsPercent) + ' reduction';
+
+            // Revenue mode calculations
+            if (currentMode === 'revenue') {
+                // Your margin = yourMarkup - etherfuseCost
+                const yourMargin = yourMarkup - ETHERFUSE_BPS;
+                const annualFxRevenue = annualVolume * yourMargin;
+
+                // Yield calculation
+                // Average monthly revenue held for holdDays
+                const monthlyRevenue = (volume * yourMargin);
+                // Approximate yield: (monthlyRevenue * holdDays/365 * CETES_APY) * 12 months
+                const annualYield = monthlyRevenue * (holdDays / 365) * CETES_APY * 12;
+
+                const totalAnnualRevenue = annualFxRevenue + annualYield;
+
+                document.getElementById('fxRevenue').textContent = formatCurrency(annualFxRevenue);
+                document.getElementById('yieldRevenue').textContent = formatCurrency(annualYield);
+                document.getElementById('totalRevenue').textContent = formatCurrency(totalAnnualRevenue);
+            }
+
+            // Update breakdown
+            updateBreakdown(volume, currentSpread, yourMarkup, holdDays, annualSavings);
+        }
+
+        function updateBreakdown(volume, currentSpread, yourMarkup, holdDays, annualSavings) {
+            const annualVolume = volume * 12;
+            let html = '';
+
+            if (currentMode === 'savings') {
+                html = `
+                    <div class="breakdown-row">
+                        <span class="label">Annual Volume</span>
+                        <span class="value">${formatCurrency(annualVolume)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Current Spread (${formatPercent(currentSpread * 100)})</span>
+                        <span class="value danger">-${formatCurrency(annualVolume * currentSpread)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Etherfuse Cost (5 bps)</span>
+                        <span class="value">-${formatCurrency(annualVolume * ETHERFUSE_BPS)}</span>
+                    </div>
+                    <div class="breakdown-row total">
+                        <span class="label">Your Annual Savings</span>
+                        <span class="value">${formatCurrency(annualSavings)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Monthly Savings</span>
+                        <span class="value success">${formatCurrency(annualSavings / 12)}</span>
+                    </div>
+                `;
+            } else {
+                const yourMargin = yourMarkup - ETHERFUSE_BPS;
+                const annualFxRevenue = annualVolume * yourMargin;
+                const monthlyRevenue = volume * yourMargin;
+                const annualYield = monthlyRevenue * (holdDays / 365) * CETES_APY * 12;
+
+                html = `
+                    <div class="breakdown-row">
+                        <span class="label">Annual Volume</span>
+                        <span class="value">${formatCurrency(annualVolume)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Your Markup (${formatPercent(yourMarkup * 100)})</span>
+                        <span class="value">${formatCurrency(annualVolume * yourMarkup)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Etherfuse Cost (5 bps)</span>
+                        <span class="value danger">-${formatCurrency(annualVolume * ETHERFUSE_BPS)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Your FX Margin (${formatPercent(yourMargin * 100)})</span>
+                        <span class="value success">${formatCurrency(annualFxRevenue)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Yield on Revenue (${holdDays} days @ 6%)</span>
+                        <span class="value success">+${formatCurrency(annualYield)}</span>
+                    </div>
+                    <div class="breakdown-row total">
+                        <span class="label">Total Annual Revenue</span>
+                        <span class="value">${formatCurrency(annualFxRevenue + annualYield)}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">Monthly Revenue</span>
+                        <span class="value success">${formatCurrency((annualFxRevenue + annualYield) / 12)}</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('breakdownContent').innerHTML = html;
+        }
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>

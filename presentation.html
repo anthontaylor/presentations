@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etherfuse FX - Product Marketing Strategy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/black.min.css">
+    <style>
+        :root {
+            --r-background-color: #0a0a0a;
+            --r-main-color: #e0e0e0;
+            --r-heading-color: #ffffff;
+            --r-link-color: #c8ff00;
+            --accent: #c8ff00;
+            --danger: #ff4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+        .reveal { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .reveal h1, .reveal h2, .reveal h3 { font-weight: 700; text-transform: none; }
+        .reveal h1 { font-size: 2.5em; }
+        .reveal h2 { font-size: 1.8em; color: var(--accent); }
+        .reveal h3 { font-size: 1.4em; color: #b0b0b0; font-weight: 600; }
+        .accent { color: var(--accent); }
+        .danger { color: var(--danger); }
+        .success { color: var(--success); }
+        .warning { color: var(--warning); }
+
+        /* Improved metric boxes */
+        .metric-box {
+            display: inline-block;
+            background: rgba(200, 255, 0, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin: 12px;
+        }
+        .metric-box .value { font-size: 2.2em; font-weight: 700; color: var(--accent); }
+        .metric-box .label { font-size: 0.85em; color: #aaa; margin-top: 8px; letter-spacing: 0.02em; }
+
+        /* Improved tables - larger, more readable */
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: rgba(200, 255, 0, 0.15); color: var(--accent); border-bottom: 2px solid var(--accent); }
+        tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        .winner { color: var(--accent); font-weight: 600; background: rgba(200, 255, 0, 0.08); }
+        .loser { color: #888; }
+
+        /* Cards and boxes */
+        .problem-box {
+            background: rgba(255,68,68,0.1);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 15px 0;
+        }
+        .solution-box {
+            background: rgba(34,197,94,0.1);
+            border: 1px solid var(--success);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 15px 0;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .revenue-calc {
+            background: linear-gradient(135deg, rgba(200,255,0,0.15) 0%, rgba(200,255,0,0.05) 100%);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+        }
+        .big-number {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.1;
+            margin: 10px 0;
+        }
+
+        /* Objection table styling */
+        .objection-table { font-size: 0.8em; }
+        .objection-table td:first-child {
+            color: var(--danger);
+            font-weight: 600;
+            width: 30%;
+        }
+        .objection-table td:last-child {
+            color: var(--success);
+        }
+
+        /* Advantage boxes - grid layout */
+        .advantage-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .advantage-box {
+            background: rgba(200,255,0,0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .advantage-box h4 { color: var(--accent); margin: 0 0 12px 0; font-size: 1em; }
+        .advantage-box p { font-size: 0.8em; color: #ccc; margin: 0; line-height: 1.5; }
+
+        /* Next step cards */
+        .next-step {
+            text-align: left;
+            background: rgba(255,255,255,0.05);
+            padding: 18px 24px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .next-step .timeline { color: var(--accent); font-weight: 600; font-size: 0.9em; }
+        .next-step .action { color: #ccc; font-size: 0.85em; margin-top: 4px; }
+
+        /* General improvements */
+        ul { text-align: left; }
+        li { margin: 12px 0; font-size: 0.9em; color: #d0d0d0; }
+        .small { font-size: 0.75em; color: #888; }
+
+        /* Urgency box */
+        .urgency-box {
+            background: rgba(255,68,68,0.15);
+            border: 1px solid var(--danger);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+
+        /* Competitor comparison */
+        .competitor-table th:first-child { width: 22%; }
+        .competitor-table .us { background: rgba(200,255,0,0.12); }
+
+        /* Market stat boxes */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-box .number { font-size: 1.8em; font-weight: 700; color: var(--accent); }
+        .stat-box .label { font-size: 0.75em; color: #999; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Slide 1: The Problem (Challenger Hook) -->
+            <section>
+                <h2 style="color: var(--danger);">The Problem</h2>
+                <h3 style="margin-bottom: 32px;">Your FX is Bleeding Cash</h3>
+                <div class="comparison-grid">
+                    <div class="problem-box">
+                        <h4 style="color: var(--danger); margin: 0 0 15px 0;">What You're Paying</h4>
+                        <div style="font-size: 2.5em; font-weight: 700; color: var(--danger);">2-4%</div>
+                        <div style="color: #999; font-size: 0.9em;">FX spread on every transfer</div>
+                        <div style="margin-top: 20px; font-size: 0.85em; color: #bbb;">
+                            At $10M/month = <span class="danger">$200K-400K/month lost</span>
+                        </div>
+                    </div>
+                    <div class="problem-box">
+                        <h4 style="color: var(--danger); margin: 0 0 15px 0;">How Long You Wait</h4>
+                        <div style="font-size: 2.5em; font-weight: 700; color: var(--danger);">1-3 days</div>
+                        <div style="color: #999; font-size: 0.9em;">Settlement time</div>
+                        <div style="margin-top: 20px; font-size: 0.85em; color: #bbb;">
+                            Users waiting = <span class="danger">complaints, churn</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="urgency-box">
+                    <p style="font-size: 0.9em; color: var(--danger); margin: 0;">
+                        Every month you wait = another <strong>$200K+</strong> walking out the door.
+                        <span style="color: #999;">That's the cost of doing nothing.</span>
+                    </p>
+                </div>
+            </section>
+
+            <!-- Slide 2: The Insight (Teach Something New) -->
+            <section>
+                <h2>The Insight</h2>
+                <h3 style="margin-bottom: 24px;">Most companies don't realize...</h3>
+                <div style="background: rgba(200,255,0,0.1); padding: 40px; border-radius: 12px; margin: 20px 0;">
+                    <p style="font-size: 1.3em; color: #fff; margin: 0 0 20px 0;">
+                        FX doesn't have to be a <span class="danger">cost center</span>
+                    </p>
+                    <p style="font-size: 1.5em; color: var(--accent); margin: 0; font-weight: 700;">
+                        It can be a <span class="accent">revenue stream</span>
+                    </p>
+                </div>
+                <div style="margin-top: 30px; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    <p style="font-size: 0.9em; color: #bbb;">
+                        With the right infrastructure, you can:
+                    </p>
+                    <ul>
+                        <li>Cut FX costs by <span class="accent">97.5%</span> (2% → 5 bps)</li>
+                        <li>Pass savings to users <em>or</em> keep as revenue</li>
+                        <li>Earn <span class="accent">6% yield</span> on float while you wait</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Slide 3: Market Opportunity (NEW) -->
+            <section>
+                <h2>The Opportunity</h2>
+                <h3 style="margin-bottom: 20px;">US-Mexico Corridor by the Numbers</h3>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="number">$63B</div>
+                        <div class="label">Annual remittance volume</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">$2.5B</div>
+                        <div class="label">Lost to FX spreads annually</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">10%</div>
+                        <div class="label">Stablecoin penetration</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">25%</div>
+                        <div class="label">YoY growth in crypto settlement</div>
+                    </div>
+                </div>
+                <div style="background: rgba(200,255,0,0.08); padding: 20px; border-radius: 12px; margin-top: 20px;">
+                    <p style="font-size: 0.9em; color: #ccc; margin: 0;">
+                        <strong style="color: var(--accent);">The window is now:</strong>
+                        Wise launched Mexico Jan 2025. Bridge pricing at 50 bps.
+                        <br>Stablecoin regulation expected 2025-2026. Early movers win.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Slide 4: What We Offer -->
+            <section>
+                <h2>What We Offer</h2>
+                <div style="display: flex; justify-content: center; gap: 40px; margin-top: 40px;">
+                    <div style="flex: 1; max-width: 400px; background: rgba(255,255,255,0.05); padding: 32px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                        <h3 style="color: var(--accent); margin-bottom: 8px;">Start Today: Web App</h3>
+                        <p style="font-size: 0.9em; color: var(--accent); margin: 0 0 16px 0;">Zero dev work. Live in minutes.</p>
+                        <ul style="font-size: 0.85em;">
+                            <li>Self-service dashboard</li>
+                            <li>Real-time FX rates</li>
+                            <li>Instant conversions</li>
+                            <li>Transaction history</li>
+                        </ul>
+                        <p class="small" style="margin-top: 16px;">app.etherfuse.com</p>
+                    </div>
+                    <div style="flex: 1; max-width: 400px; background: rgba(255,255,255,0.05); padding: 32px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                        <h3 style="color: var(--accent); margin-bottom: 8px;">Scale Forever: REST API</h3>
+                        <p style="font-size: 0.9em; color: var(--accent); margin: 0 0 16px 0;">White-label. 1-week integration.</p>
+                        <ul style="font-size: 0.85em;">
+                            <li>Embedded into your product</li>
+                            <li>Webhook notifications</li>
+                            <li>Batch processing</li>
+                            <li>Enterprise SLAs</li>
+                        </ul>
+                        <p class="small" style="margin-top: 16px;">docs.etherfuse.com</p>
+                    </div>
+                </div>
+                <p style="font-size: 0.8em; color: #888; margin-top: 24px;">Web App for testing. API when you're ready to embed FX into your product.</p>
+            </section>
+
+            <!-- Slide 5: Why Etherfuse Wins -->
+            <section>
+                <h2>Why Etherfuse Wins</h2>
+                <table style="margin-top: 24px;">
+                    <tr>
+                        <th>Factor</th>
+                        <th>Etherfuse</th>
+                        <th>Traditional Rails</th>
+                    </tr>
+                    <tr>
+                        <td>FX Cost</td>
+                        <td class="winner">5 bps (0.05%)</td>
+                        <td class="loser">2-4%</td>
+                    </tr>
+                    <tr>
+                        <td>Settlement (Small)</td>
+                        <td class="winner">30 seconds</td>
+                        <td class="loser">1-3 days</td>
+                    </tr>
+                    <tr>
+                        <td>Settlement (Large)</td>
+                        <td class="winner">T+1</td>
+                        <td class="loser">T+2 to T+3</td>
+                    </tr>
+                    <tr>
+                        <td>Hours</td>
+                        <td class="winner">24/7/365</td>
+                        <td class="loser">Banking hours</td>
+                    </tr>
+                    <tr>
+                        <td>Integration</td>
+                        <td class="winner">REST API (1 week)</td>
+                        <td class="loser">SWIFT / Banking</td>
+                    </tr>
+                    <tr>
+                        <td>Yield on Float</td>
+                        <td class="winner">6% CETES</td>
+                        <td class="loser">None</td>
+                    </tr>
+                </table>
+                <p style="font-size: 0.85em; color: var(--accent); margin-top: 20px; font-weight: 600;">
+                    Net: Same transfer costs you <strong>40x less</strong> and arrives <strong>2,000x faster</strong>
+                </p>
+            </section>
+
+            <!-- Slide 6: Competitive Comparison (NEW) -->
+            <section>
+                <h2>Why Not Alternatives?</h2>
+                <table class="competitor-table" style="margin-top: 20px; font-size: 0.8em;">
+                    <tr>
+                        <th>Competitor</th>
+                        <th>Their Model</th>
+                        <th>Why Etherfuse Wins</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Bridge</strong></td>
+                        <td class="loser">50 bps, multi-corridor, no yield</td>
+                        <td class="winner">10x cheaper (5 bps) + 6% yield</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Wise Business</strong></td>
+                        <td class="loser">Fiat-only, hours to settle</td>
+                        <td class="winner">USDC-native, 30-second settlement</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bitso/MXNB</strong></td>
+                        <td class="loser">Exchange-centric, retail focus</td>
+                        <td class="winner">API-first, white-label, enterprise</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Circle Direct</strong></td>
+                        <td class="loser">Issuer only, DIY integration</td>
+                        <td class="winner">Full-stack, managed infrastructure</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Build Yourself</strong></td>
+                        <td class="loser">6-12 months, $500K-$1M+</td>
+                        <td class="winner">Live in 1 week, 5 bps variable</td>
+                    </tr>
+                </table>
+                <p style="font-size: 0.85em; color: #999; margin-top: 16px;">
+                    At $10M/month, Bridge costs $540K/year more than Etherfuse.
+                </p>
+            </section>
+
+            <!-- Slide 7: The Revenue Play -->
+            <section>
+                <h2>Turn FX Into a Profit Center</h2>
+                <h3 style="margin-bottom: 16px;">The White-Label Revenue Model</h3>
+                <div class="comparison-grid">
+                    <div class="problem-box">
+                        <h4 style="color: var(--danger); margin: 0 0 12px 0;">Current State</h4>
+                        <ul style="font-size: 0.85em; color: #bbb; text-align: left; padding-left: 20px;">
+                            <li>You pay 2% to provider</li>
+                            <li>You charge users 2%</li>
+                            <li>Your margin: <span class="danger">0%</span></li>
+                        </ul>
+                    </div>
+                    <div class="solution-box">
+                        <h4 style="color: var(--success); margin: 0 0 12px 0;">With Etherfuse</h4>
+                        <ul style="font-size: 0.85em; color: #bbb; text-align: left; padding-left: 20px;">
+                            <li>You pay us 5 bps (0.05%)</li>
+                            <li>You charge users whatever you want</li>
+                            <li>Your margin: <span class="success">up to 1.95%</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="revenue-calc">
+                    <div style="display: flex; justify-content: space-around; align-items: center;">
+                        <div>
+                            <div style="font-size: 0.85em; color: #999;">At $10M/mo volume</div>
+                            <div class="big-number">$2.34M</div>
+                            <div style="font-size: 1em; color: var(--accent); font-weight: 600;">NEW annual revenue</div>
+                        </div>
+                        <div style="font-size: 0.9em; color: #bbb; text-align: left;">
+                            Not savings.<br>
+                            <strong style="color: var(--accent); font-size: 1.2em;">Revenue.</strong><br>
+                            A new business line.<br>
+                            <span style="font-size: 0.85em; color: #888;">+ 6% yield while you hold it.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 8: Built for Your Team -->
+            <section>
+                <h2>Built for Your Entire Team</h2>
+                <table style="margin-top: 24px;">
+                    <tr>
+                        <th>Role</th>
+                        <th>What They Care About</th>
+                        <th>What They Get</th>
+                    </tr>
+                    <tr>
+                        <td><strong>CFO / Finance</strong></td>
+                        <td>Cost savings, compliance</td>
+                        <td class="winner">97.5% FX cost reduction, regulated rails</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Head of Ops</strong></td>
+                        <td>Speed, reliability</td>
+                        <td class="winner">30s settlement, 24/7, 99.9% uptime</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CTO / Engineering</strong></td>
+                        <td>Integration ease</td>
+                        <td class="winner">REST API, webhooks, integrate in days</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Product</strong></td>
+                        <td>User experience</td>
+                        <td class="winner">Instant MXN for users, better NPS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Legal / Compliance</strong></td>
+                        <td>Regulatory, security</td>
+                        <td class="winner">CETES-backed, regulated, SOC2</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Slide 9: Questions We Often Hear -->
+            <section>
+                <h2>Questions We Often Hear</h2>
+                <table class="objection-table" style="margin-top: 20px;">
+                    <tr>
+                        <th>Question</th>
+                        <th>Our Answer</th>
+                    </tr>
+                    <tr>
+                        <td>"Who else uses you?"</td>
+                        <td>"We're selective—working with design partners who want to shape the product and lock in 5 bps forever. Let's run a 30-day pilot."</td>
+                    </tr>
+                    <tr>
+                        <td>"We already have FX"</td>
+                        <td>"Good—so you know what 2-4% feels like. We're not replacing fiat rails. We're adding a 5 bps option. Most customers use both."</td>
+                    </tr>
+                    <tr>
+                        <td>"We could build this"</td>
+                        <td>"Absolutely—6-12 months, $500K-1M, plus Mexican banking relationships. Or integrate in 1 week. What's your time worth?"</td>
+                    </tr>
+                    <tr>
+                        <td>"Compliance concerns?"</td>
+                        <td>"CETES = Mexican government treasuries. We're licensed, SOC2 certified, with audited reserves. Here's our compliance package."</td>
+                    </tr>
+                    <tr>
+                        <td>"What's your uptime?"</td>
+                        <td>"99.9% SLA, redundant infrastructure, 24/7 monitoring. Check our status page."</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Slide 10: Early Adopter Advantage -->
+            <section>
+                <h2>What Early Adopters Get</h2>
+                <div class="advantage-grid" style="margin-top: 32px;">
+                    <div class="advantage-box">
+                        <h4>Lock In 5 bps Forever</h4>
+                        <p>Standard pricing moves to 15 bps after Q2. Early adopters get grandfathered.</p>
+                    </div>
+                    <div class="advantage-box">
+                        <h4>Shape the Product</h4>
+                        <p>Your feedback = our roadmap. Get features built for your use case.</p>
+                    </div>
+                    <div class="advantage-box">
+                        <h4>First-Mover Advantage</h4>
+                        <p>Be the case study we share with the market. Position as innovative.</p>
+                    </div>
+                    <div class="advantage-box">
+                        <h4>Pilot = No Risk</h4>
+                        <p>30 days, capped volume, no long-term commitment. What's to lose?</p>
+                    </div>
+                </div>
+                <div style="margin-top: 32px; padding: 20px; background: rgba(200,255,0,0.1); border-radius: 12px;">
+                    <p style="font-size: 0.95em; color: #ddd; margin: 0;">
+                        <strong style="color: var(--accent);">What we have:</strong>
+                        CETES-backed &bull; Live product &bull; 99.9% uptime &bull; Demo anytime
+                    </p>
+                </div>
+            </section>
+
+            <!-- Slide 11: Key Metrics -->
+            <section>
+                <h2>Etherfuse FX</h2>
+                <h3 style="margin-bottom: 24px;">The Numbers That Matter</h3>
+                <div style="margin-top: 32px;">
+                    <div class="metric-box">
+                        <div class="value">5 bps</div>
+                        <div class="label">FX Cost (vs 2-4%)</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="value">30s</div>
+                        <div class="label">Small Settlement</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="value">T+1</div>
+                        <div class="label">Large Settlement</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="value">24/7</div>
+                        <div class="label">Availability</div>
+                    </div>
+                </div>
+                <p style="font-size: 0.85em; color: #999; margin-top: 32px;">
+                    US-Mexico corridor: $63B annually. 90% still on traditional rails. We're changing that.
+                </p>
+            </section>
+
+            <!-- Slide 12: Next Steps -->
+            <section>
+                <h2>Next Steps</h2>
+                <div style="margin-top: 32px; max-width: 620px; margin-left: auto; margin-right: auto;">
+                    <div class="next-step">
+                        <div class="timeline">Option 1: Self-Serve</div>
+                        <div class="action">Sign up at app.etherfuse.com. No credit card. Live in 10 minutes.</div>
+                    </div>
+                    <div class="next-step">
+                        <div class="timeline">Option 2: Live Demo</div>
+                        <div class="action">15-minute demo where you'll see a real transfer settle in under 60 seconds.</div>
+                    </div>
+                    <div class="next-step">
+                        <div class="timeline">Option 3: 30-Day Pilot</div>
+                        <div class="action">$0 cost, capped volume, no commitment. Prove ROI with your own data.</div>
+                    </div>
+                </div>
+                <div style="margin-top: 40px; padding: 28px; background: rgba(200,255,0,0.15); border: 2px solid var(--accent); border-radius: 12px;">
+                    <span style="color: var(--accent); font-weight: 700; font-size: 1.5em; text-transform: uppercase; letter-spacing: 0.05em;">
+                        How much longer can you afford 2% FX fees?
+                    </span>
+                    <p style="margin: 12px 0 0 0; font-size: 0.95em; color: #ccc;">
+                        Early adopters lock in 5 bps. Let's talk.
+                    </p>
+                    <p style="margin: 16px 0 0 0; font-size: 0.85em; color: #888;">
+                        <a href="https://app.etherfuse.com" style="color: var(--accent);">app.etherfuse.com</a> &bull;
+                        <a href="https://docs.etherfuse.com" style="color: var(--accent);">docs.etherfuse.com</a>
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            backgroundTransition: 'fade'
+        });
+    </script>
+</body>
+</html>
