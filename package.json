@@ -1,0 +1,15 @@
+{
+  "name": "product-marketing",
+  "version": "1.0.0",
+  "description": "**Issue:** `presentations-3rz` **Product:** Etherfuse FX API - USDC ↔ MXN conversion **Docs:** https://docs.etherfuse.com/initial-setup",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
